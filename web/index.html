@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AInventory admin</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid #8884; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  section { margin-bottom: 2rem; }
+  form { display: flex; gap: .5rem; flex-wrap: wrap; align-items: end; margin-bottom: .75rem; }
+  input[type=number] { width: 5rem; }
+  button { margin-right: .25rem; }
+  #msg { min-height: 1.5em; font-weight: 600; }
+  .ok { color: #2a8a2a; } .err, .out { color: #d33; } .low { color: #c80; }
+</style>
+</head>
+<body>
+<h1>AInventory admin</h1>
+<p id="msg" role="status" aria-live="polite"></p>
+
+<section>
+  <h2>Products</h2>
+  <form id="product-search">
+    <label>Search <input name="q" type="search" placeholder="name, SKU or category"></label>
+    <button>Search</button>
+  </form>
+  <table>
+    <thead><tr><th>SKU</th><th>Name</th><th>Category</th><th class="num">Price</th><th class="num">Stock</th><th>Actions</th></tr></thead>
+    <tbody id="products"></tbody>
+  </table>
+</section>
+
+<section>
+  <h2>New order</h2>
+  <p id="cart-empty">Use "Add to order" on a product to start an order.</p>
+  <ul id="cart"></ul>
+  <form id="new-order">
+    <label>Customer <input name="customer" required></label>
+    <button>Place order</button>
+  </form>
+</section>
+
+<section>
+  <h2>Orders</h2>
+  <form id="order-filter">
+    <label>Customer <input name="customer"></label>
+    <label>Status
+      <select name="status">
+        <option value="">any</option><option>pending</option><option>fulfilled</option><option>cancelled</option>
+      </select>
+    </label>
+    <button>Filter</button>
+  </form>
+  <table>
+    <thead><tr><th>#</th><th>Customer</th><th>Status</th><th class="num">Total</th><th>Created</th><th>Actions</th></tr></thead>
+    <tbody id="orders"></tbody>
+  </table>
+  <div id="order-detail"></div>
+</section>
+
+<script>
+const $ = s => document.querySelector(s);
+const money = cents => (cents / 100).toFixed(2);
+// all data goes in via textContent (never innerHTML): names come from chat users and must not run as HTML
+function el(tag, props = {}, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+}
+function say(text, ok = true) {
+  const m = $('#msg');
+  m.textContent = text;
+  m.className = ok ? 'ok' : 'err';
+}
+
+async function api(path, body) {
+  const opts = body === undefined ? {} :
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+  const res = await fetch('/api' + path, opts);
+  const text = await res.text();
+  let data;
+  try { data = JSON.parse(text); } catch { data = { error: text || res.statusText }; } // axum's own rejections are plain text
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+
+// run a mutation, report its message, refresh both tables
+async function act(fn) {
+  try { say(await fn()); await refresh(); } catch (e) { say(e.message, false); }
+}
+
+async function loadProducts() {
+  const q = $('#product-search').q.value.trim();
+  const rows = await api('/products' + (q ? '?q=' + encodeURIComponent(q) : ''));
+  $('#products').replaceChildren(...rows.map(p => {
+    const delta = el('input', { type: 'number', step: 1, value: 1 });
+    delta.setAttribute('aria-label', `Stock change for ${p.sku}`);
+    return el('tr', {},
+      el('td', {}, p.sku), el('td', {}, p.name), el('td', {}, p.category),
+      el('td', { className: 'num' }, money(p.price_cents)),
+      el('td', { className: 'num ' + (p.stock === 0 ? 'out' : p.stock < 5 ? 'low' : '') }, String(p.stock)),
+      el('td', {}, delta,
+        el('button', { onclick: () => act(async () => {
+          const r = await api(`/products/${encodeURIComponent(p.sku)}/stock`, { delta: Number(delta.value) });
+          return `${p.sku} stock is now ${r.stock}`;
+        }) }, 'Adjust'),
+        el('button', { disabled: p.stock === 0, onclick: () => addToCart(p.sku) }, 'Add to order')));
+  }));
+}
+
+const cart = new Map();
+function addToCart(sku) {
+  cart.set(sku, (cart.get(sku) || 0) + 1);
+  renderCart();
+}
+function renderCart() {
+  $('#cart').replaceChildren(...[...cart].map(([sku, qty]) => {
+    const q = el('input', { type: 'number', min: 1, step: 1, value: qty, onchange: () => cart.set(sku, Number(q.value)) });
+    q.setAttribute('aria-label', `Quantity of ${sku}`);
+    return el('li', {}, `${sku} × `, q,
+      el('button', { type: 'button', onclick: () => { cart.delete(sku); renderCart(); } }, 'Remove'));
+  }));
+  $('#cart-empty').hidden = cart.size > 0;
+}
+
+async function loadOrders() {
+  const f = $('#order-filter');
+  const params = new URLSearchParams({ customer_name: f.customer.value.trim(), status: f.status.value });
+  const rows = await api('/orders?' + params);
+  $('#orders').replaceChildren(...rows.map(o => el('tr', {},
+    el('td', {}, '#' + o.id), el('td', {}, o.customer_name), el('td', {}, o.status),
+    el('td', { className: 'num' }, money(o.total_cents)), el('td', {}, o.created_at.slice(0, 16)),
+    el('td', {},
+      el('button', { onclick: () => api('/orders/' + o.id).then(showOrder, e => say(e.message, false)) }, 'View'),
+      o.status === 'pending' ? el('button', { onclick: () => confirm(`Cancel order #${o.id}?`) && act(async () => {
+        showOrder(await api(`/orders/${o.id}/cancel`, {}));
+        return `Order #${o.id} cancelled, stock returned`;
+      }) }, 'Cancel') : ''))));
+}
+
+function showOrder(o) {
+  const cell = (text, num) => el('td', num ? { className: 'num' } : {}, String(text));
+  $('#order-detail').replaceChildren(
+    el('h3', {}, `Order #${o.id} · ${o.customer_name} · ${o.status}`),
+    el('table', {},
+      el('thead', {}, el('tr', {}, ...['SKU', 'Name', 'Qty', 'Unit price', 'Line total']
+        .map((h, i) => el('th', i > 1 ? { className: 'num' } : {}, h)))),
+      el('tbody', {}, ...(o.items || []).map(i => el('tr', {},
+        cell(i.sku), cell(i.name), cell(i.quantity, true),
+        cell(money(i.unit_price_cents), true), cell(money(i.quantity * i.unit_price_cents), true)))),
+      el('tfoot', {}, el('tr', {}, el('th', { colSpan: 4 }, 'Total'), cell(money(o.total_cents), true)))));
+}
+
+async function refresh() {
+  try { await Promise.all([loadProducts(), loadOrders()]); } catch (e) { say(e.message, false); }
+}
+
+$('#product-search').onsubmit = e => { e.preventDefault(); refresh(); };
+$('#order-filter').onsubmit = e => { e.preventDefault(); refresh(); };
+$('#new-order').onsubmit = e => {
+  e.preventDefault();
+  act(async () => {
+    const items = [...cart].map(([sku, quantity]) => ({ sku, quantity }));
+    const o = await api('/orders', { customer_name: e.target.customer.value, items });
+    cart.clear(); renderCart(); e.target.reset(); showOrder(o);
+    return `Order #${o.id} placed`;
+  });
+};
+refresh();
+</script>
+</body>
+</html>
