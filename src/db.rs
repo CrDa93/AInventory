@@ -296,6 +296,11 @@ mod tests {
         seed(&pool).await;
         let fulfilled = list_orders(&pool, None, Some("fulfilled")).await.unwrap();
         assert!(cancel_order(&pool, fulfilled[0].id).await.is_err());
+        // the seeded pending order already holds 1 KB-001: 26 units exist in total
+        let pending = list_orders(&pool, None, Some("pending")).await.unwrap();
+        assert_eq!(stock(&pool, "KB-001").await, 25);
+        cancel_order(&pool, pending[0].id).await.unwrap();
+        assert_eq!(stock(&pool, "KB-001").await, 26);
         assert!(cancel_order(&pool, 999_999).await.is_err());
 
         assert_eq!(update_stock(&pool, "DSK-001", 5).await.unwrap().stock, 7);

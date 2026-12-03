@@ -1,4 +1,11 @@
+use std::sync::Arc;
+
+use axum::Router;
+use rmcp::handler::server::router::tool::ToolRouter;
 use rmcp::handler::server::wrapper::Parameters;
+use rmcp::transport::streamable_http_server::{
+    StreamableHttpServerConfig, StreamableHttpService, session::local::LocalSessionManager,
+};
 use rmcp::{ServerHandler, tool, tool_handler, tool_router};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -9,7 +16,12 @@ use crate::db;
 #[derive(Clone)]
 pub struct Inventory {
     pool: PgPool,
+    tool_router: ToolRouter<Self>,
 }
+
+/// The only tools served over HTTP, where the caller is an anonymous customer.
+/// An allowlist, so a tool added later stays private until someone lists it here.
+const CUSTOMER_TOOLS: [&str; 3] = ["search_products", "get_product", "create_order"];
 
 #[derive(Deserialize, JsonSchema)]
 pub struct SearchArgs {
@@ -63,6 +75,9 @@ fn reply<T: Serialize>(r: anyhow::Result<T>) -> Result<String, String> {
         Ok(v) => serde_json::to_string_pretty(&v).map_err(|e| e.to_string()),
         Err(e) => {
             tracing::warn!("tool error: {e:#}");
+            if e.is::<sqlx::Error>() {
+                return Err("internal database error".into()); // details only in the log
+            }
             Err(format!("{e:#}"))
         }
     }
@@ -71,7 +86,21 @@ fn reply<T: Serialize>(r: anyhow::Result<T>) -> Result<String, String> {
 #[tool_router]
 impl Inventory {
     pub fn new(pool: PgPool) -> Self {
-        Self { pool }
+        Self {
+            pool,
+            tool_router: Self::tool_router(),
+        }
+    }
+
+    /// Same server with every tool outside CUSTOMER_TOOLS removed.
+    fn for_customers(pool: PgPool) -> Self {
+        let mut inv = Self::new(pool);
+        for tool in inv.tool_router.list_all() {
+            if !CUSTOMER_TOOLS.contains(&tool.name.as_ref()) {
+                inv.tool_router.remove_route(&tool.name);
+            }
+        }
+        inv
     }
 
     #[tool(
@@ -145,14 +174,83 @@ impl Inventory {
 }
 
 #[tool_handler(
+    router = self.tool_router,
     name = "ainventory",
-    instructions = "Inventory and order management. Prices are integer cents. Check stock with search_products/get_product before placing orders; confirm order details with the customer before calling create_order or cancel_order."
+    instructions = "Inventory and order management. Prices are integer cents. Check stock with search_products/get_product before placing orders; confirm order details with the customer before placing or cancelling an order."
 )]
 impl ServerHandler for Inventory {}
+
+/// Customer-facing MCP over HTTP at `/mcp`. Stateless: no session is lost when the container is replaced.
+pub fn http_router(pool: PgPool) -> Router {
+    let config = StreamableHttpServerConfig::default()
+        .with_legacy_session_mode(false)
+        .with_json_response(true)
+        // DNS-rebinding guard; "mcp" is the docker compose service name
+        .with_allowed_hosts(["localhost", "127.0.0.1", "mcp"]);
+    let inventory = Inventory::for_customers(pool);
+    let service = StreamableHttpService::new(
+        move || Ok(inventory.clone()),
+        Arc::new(LocalSessionManager::default()),
+        config,
+    );
+    Router::new().nest_service("/mcp", service)
+}
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use axum::body::{Body, to_bytes};
+    use axum::http::{Request, StatusCode};
+    use tower::ServiceExt;
+
+    async fn post_mcp(
+        pool: &PgPool,
+        host: &str,
+        method: &str,
+        params: &str,
+    ) -> (StatusCode, String) {
+        let req = Request::post("/mcp")
+            .header("Host", host)
+            .header("Content-Type", "application/json")
+            .header("Accept", "application/json, text/event-stream")
+            .header("MCP-Protocol-Version", "2025-06-18")
+            .body(Body::from(format!(
+                r#"{{"jsonrpc":"2.0","id":1,"method":"{method}","params":{params}}}"#
+            )))
+            .unwrap();
+        let res = http_router(pool.clone()).oneshot(req).await.unwrap();
+        let status = res.status();
+        let body = to_bytes(res.into_body(), usize::MAX).await.unwrap();
+        (status, String::from_utf8(body.to_vec()).unwrap())
+    }
+
+    #[sqlx::test]
+    async fn http_exposes_only_customer_tools(pool: PgPool) {
+        sqlx::raw_sql(include_str!("../db/seed.sql"))
+            .execute(&pool)
+            .await
+            .unwrap();
+
+        let (_, body) = post_mcp(&pool, "mcp:8070", "tools/list", "{}").await;
+        let list: serde_json::Value = serde_json::from_str(&body).unwrap();
+        let mut names: Vec<_> = list["result"]["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|t| t["name"].as_str().unwrap())
+            .collect();
+        names.sort();
+        assert_eq!(names, ["create_order", "get_product", "search_products"]);
+
+        // hidden tools must also be uncallable, not just unlisted
+        let restock = r#"{"name":"update_stock","arguments":{"sku":"KB-001","delta":5}}"#;
+        let (_, body) = post_mcp(&pool, "mcp:8070", "tools/call", restock).await;
+        assert!(body.contains("\"error\""), "{body}");
+        assert_eq!(db::get_product(&pool, "KB-001").await.unwrap().stock, 25);
+
+        let (status, _) = post_mcp(&pool, "evil.example", "tools/list", "{}").await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+    }
 
     #[sqlx::test]
     async fn tools_return_json_or_readable_errors(pool: PgPool) {

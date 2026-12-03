@@ -6,7 +6,8 @@ use anyhow::{Context, bail};
 use rmcp::ServiceExt;
 use tracing_subscriber::EnvFilter;
 
-/// `ainventory [mcp]` serves MCP over stdio; `ainventory web` serves the admin UI over HTTP;
+/// `ainventory [mcp]` serves MCP over stdio; `ainventory mcp-http` serves the customer tools over HTTP;
+/// `ainventory web` serves the admin UI over HTTP;
 /// `ainventory seed` loads the dummy data (idempotent).
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -38,7 +39,11 @@ async fn main() -> anyhow::Result<()> {
         }
         Some("web") => {
             let addr = std::env::var("WEB_ADDR").unwrap_or_else(|_| "127.0.0.1:8080".into());
-            web::serve(pool, &addr).await?;
+            web::serve(web::router(pool), &addr).await?;
+        }
+        Some("mcp-http") => {
+            let addr = std::env::var("MCP_ADDR").unwrap_or_else(|_| "127.0.0.1:8070".into());
+            web::serve(tools::http_router(pool), &addr).await?;
         }
         Some("seed") => {
             sqlx::raw_sql(include_str!("../db/seed.sql"))
@@ -47,7 +52,9 @@ async fn main() -> anyhow::Result<()> {
                 .context("loading seed data")?;
             tracing::info!("seed data loaded");
         }
-        Some(other) => bail!("unknown command '{other}'; use 'mcp' (default), 'web' or 'seed'"),
+        Some(other) => {
+            bail!("unknown command '{other}'; use 'mcp' (default), 'mcp-http', 'web' or 'seed'")
+        }
     }
     Ok(())
 }

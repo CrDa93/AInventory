@@ -1,9 +1,10 @@
 # AInventory
 
 A dummy inventory and order-management system meant to be operated by AI agents.
-One Rust binary backed by PostgreSQL, with two front doors:
+One Rust binary backed by PostgreSQL, with three front doors:
 
 - **MCP server over stdio**: lets any MCP-compatible chatbot check stock and create, query or cancel orders through conversation.
+- **MCP server over HTTP**: an always-on service for customer-facing agents. It can only search products and place orders.
 - **Admin web UI**: lets a human operator browse products, adjust stock and manage orders in a browser.
 
 Technical details (architecture, schema, MCP and HTTP reference, containers, CI/CD, design decisions, verification): [docs/TECHNICAL.md](docs/TECHNICAL.md).
@@ -19,17 +20,19 @@ Technical details (architecture, schema, MCP and HTTP reference, containers, CI/
 ## Run everything with Docker Compose
 
 ```bash
-docker compose up -d --build        # db → seed (one-shot) → app
+docker compose up -d --build        # db → seed (one-shot) → app + mcp
 # admin UI → http://127.0.0.1:8081
-bash scripts/smoke.sh               # 8 end-to-end checks (HTTP + MCP), read-only
+# customer MCP → http://127.0.0.1:8070/mcp
+bash scripts/smoke.sh               # 11 end-to-end checks (HTTP + MCP), read-only
 docker compose down                 # stop (add -v to also delete the data)
 ```
 
-**Ports.** Both ports are published on `127.0.0.1` only. Set them in `.env` (copy it from `.env.example`) or in your shell:
+**Ports.** All ports are published on `127.0.0.1` only. Set them in `.env` (copy it from `.env.example`) or in your shell:
 
 | Variable | Default | What it maps |
 |---|---|---|
 | `WEB_PORT` | `8081` | host port → admin UI (container port 8080). The default isn't 8080 because Docker Desktop/WSL often holds that port on Windows. |
+| `MCP_PORT` | `8070` | host port → customer MCP server |
 | `POSTGRES_PORT` | `5432` | host port → Postgres |
 
 Example: `WEB_PORT=9000 docker compose up -d`.
@@ -41,8 +44,9 @@ Example: `WEB_PORT=9000 docker compose up -d`.
 ```bash
 ./scripts/db-up.sh                  # Postgres in Docker + migrations + dummy data (safe to re-run)
 export DATABASE_URL=postgres://inventory:inventory@localhost:5432/inventory
-cargo test                          # 6 tests, each in its own throwaway database
+cargo test                          # 7 tests, each in its own throwaway database
 cargo run -- web                    # admin UI → http://127.0.0.1:8080 (override with WEB_ADDR=127.0.0.1:8090)
+cargo run -- mcp-http               # customer MCP → http://127.0.0.1:8070/mcp (override with MCP_ADDR)
 cargo run                           # MCP server on stdio (normally launched by an MCP client)
 ```
 

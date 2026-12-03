@@ -55,7 +55,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Start full stack
-        run: docker compose up -d --build --wait db app
+        run: docker compose up -d --build --wait db app mcp
       - name: Smoke test
         run: bash scripts/smoke.sh
       - name: Logs on failure

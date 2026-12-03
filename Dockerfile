@@ -14,7 +14,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 FROM debian:trixie-slim
 COPY --from=build /ainventory /usr/local/bin/ainventory
 USER 65534:65534
-ENV WEB_ADDR=0.0.0.0:8080
-EXPOSE 8080
+ENV WEB_ADDR=0.0.0.0:8080 MCP_ADDR=0.0.0.0:8070
+EXPOSE 8080 8070
 ENTRYPOINT ["ainventory"]
 CMD ["web"]

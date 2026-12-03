@@ -1,4 +1,4 @@
-# Full stack: `docker compose up -d --build`  → db → seed (one-shot) → app (admin UI)
+# Full stack: `docker compose up -d --build`  → db → seed (one-shot) → app (admin UI) + mcp (customer tools over HTTP)
 # DB only (local dev):  ./scripts/db-up.sh
 
 x-app: &app
@@ -40,6 +40,17 @@ services:
     ports:
       # host port is configurable (8080 is often taken by Docker Desktop/WSL on Windows); localhost only, there is no auth
       - "127.0.0.1:${WEB_PORT:-8081}:8080"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # customer-facing MCP tools; other containers reach it at http://mcp:8070/mcp
+  mcp:
+    <<: *app
+    command: ["mcp-http"]
+    ports:
+      - "127.0.0.1:${MCP_PORT:-8070}:8070"
     depends_on:
       seed:
         condition: service_completed_successfully
