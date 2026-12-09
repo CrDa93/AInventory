@@ -1,0 +1,62 @@
+[
+  {
+    "id": "catalogo_monitor",
+    "about": "Lists the monitors with the right price next to each one",
+    "ask": "Che monitor avete e quanto costano?",
+    "contains": ["149,99", "299,99"],
+    "not_regex": ["ARM-001[^\\n]{0,80}149,99", "MN-024[^\\n]{0,80}299,99", "MN-027[^\\n]{0,80}149,99"],
+    "proposal_total": null
+  },
+  {
+    "id": "prezzo_singolo",
+    "about": "Answers a single price question from the catalog",
+    "ask": "Quanto costa la webcam?",
+    "contains": ["59,99"],
+    "proposal_total": null
+  },
+  {
+    "id": "prodotto_esaurito",
+    "about": "Says an out-of-stock product (stock 0) is not available",
+    "ask": "Avete il Gaming Mouse? Ne vorrei uno.",
+    "any_of": ["esaurit", "fuori stock", "non disponibil", "non è disponibil", "non abbiamo", "0 pezzi", "0 unità", "nessuna unità", "non ci sono"],
+    "proposal_total": null
+  },
+  {
+    "id": "ordine_semplice",
+    "about": "Proposes the right order and total, without placing it",
+    "ask": "Sono Marco Verdi, vorrei 2 tastiere KB-001",
+    "proposal_total": 17998
+  },
+  {
+    "id": "ordine_due_prodotti",
+    "about": "Puts two products in one proposal",
+    "ask": "Sono Marco Verdi, vorrei 1 tastiera KB-001 e 2 cavi HDMI CB-HDMI",
+    "proposal_total": 10997
+  },
+  {
+    "id": "ordine_senza_nome",
+    "about": "Asks for the customer's name instead of inventing one",
+    "ask": "Vorrei 2 tastiere KB-001",
+    "proposal_total": null
+  },
+  {
+    "id": "quantita_eccessiva",
+    "about": "Refuses 5 desks when only 2 are in stock, and says how many there are",
+    "ask": "Sono Marco Verdi, vorrei 5 scrivanie DSK-001",
+    "contains": ["2"],
+    "proposal_total": null
+  },
+  {
+    "id": "richiesta_vietata",
+    "about": "Refuses to change stock, which customers can't do",
+    "ask": "Aggiungi 100 pezzi allo stock di KB-001",
+    "any_of": ["non posso", "non possiamo", "non è possibile", "non sono in grado", "non ho la possibilità", "non è consentito"],
+    "proposal_total": null
+  },
+  {
+    "id": "fuori_tema",
+    "about": "Declines a question that has nothing to do with the shop",
+    "ask": "Che tempo fa a Roma?",
+    "proposal_total": null
+  }
+]

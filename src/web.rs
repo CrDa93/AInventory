@@ -98,7 +98,7 @@ async fn cancel_order(State(pool): State<PgPool>, Path(id): Path<i64>) -> ApiRes
 }
 
 /// CSRF guard: browsers can't send a cross-site application/json request without a CORS preflight, and we never grant one.
-async fn require_json(req: Request, next: Next) -> Response {
+pub async fn require_json(req: Request, next: Next) -> Response {
     let is_json = req
         .headers()
         .get(CONTENT_TYPE)

@@ -1,4 +1,4 @@
-# Full stack: `docker compose up -d --build`  → db → seed (one-shot) → app (admin UI) + mcp (customer tools over HTTP)
+# Full stack: `docker compose up -d --build`  → db → seed (one-shot) → app (admin UI) + mcp (customer tools over HTTP) + chat (customer chat page)
 # DB only (local dev):  ./scripts/db-up.sh
 
 x-app: &app
@@ -25,6 +25,8 @@ services:
       interval: 2s
       timeout: 3s
       retries: 15
+    # without it the db stays down after a reboot or a Docker restart, and app/mcp loop on errors
+    restart: unless-stopped
 
   # runs migrations + idempotent dummy data, then exits
   seed:
@@ -54,6 +56,22 @@ services:
     depends_on:
       seed:
         condition: service_completed_successfully
+    restart: unless-stopped
+
+  # customer chat page + agent loop; talks only to mcp and to Ollama, so it gets no database credentials
+  chat:
+    <<: *app
+    command: ["chat"]
+    environment:
+      MCP_URL: http://mcp:8070/mcp
+      # Ollama on the host (Docker Desktop); on the mini PC this becomes the main PC's private address
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:14b}
+      RUST_LOG: ${RUST_LOG:-info}
+    ports:
+      - "127.0.0.1:${CHAT_PORT:-8090}:8090"
+    depends_on:
+      - mcp
     restart: unless-stopped
 
 volumes:
