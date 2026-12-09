@@ -34,6 +34,8 @@ jobs:
           components: rustfmt, clippy, llvm-tools-preview
       - uses: Swatinem/rust-cache@v2
       - uses: taiki-e/install-action@cargo-llvm-cov
+      - name: Eval grading logic (Python, no LLM)
+        run: python3 -m unittest discover evals
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked -- -D warnings
       - name: Tests with coverage
@@ -55,7 +57,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Start full stack
-        run: docker compose up -d --build --wait db app
+        run: docker compose up -d --build --wait db app mcp chat
       - name: Smoke test
         run: bash scripts/smoke.sh
       - name: Logs on failure

@@ -2,8 +2,8 @@
 BEGIN;
 
 INSERT INTO products (sku, name, description, category, price_cents, stock) VALUES
-    ('KB-001',  'Mechanical Keyboard', 'Tenkeyless, brown switches',    'peripherals',  8999,  25),
-    ('MS-001',  'Wireless Mouse',      'Ergonomic, 2.4GHz + Bluetooth', 'peripherals',  3499,  60),
+    ('KB-001',  'Mechanical Keyboard', 'Tenkeyless, brown switches',    'peripherals',  8999,  26),
+    ('MS-001',  'Wireless Mouse',      'Ergonomic, 2.4GHz + Bluetooth', 'peripherals',  3499,  61),
     ('MS-002',  'Gaming Mouse',        '16k DPI, RGB',                  'peripherals',  5999,   0),
     ('HS-001',  'USB Headset',         'Noise-cancelling mic',          'audio',        4999,  18),
     ('SP-001',  'Desk Speakers',       '2.0 stereo, 30W',               'audio',        7999,   7),
@@ -29,6 +29,8 @@ BEGIN
     INSERT INTO order_items (order_id, product_id, quantity, unit_price_cents)
     SELECT oid, p.id, v.qty, p.price_cents
     FROM (VALUES ('KB-001', 1), ('MS-001', 1)) AS v(sku, qty) JOIN products p ON p.sku = v.sku;
+    -- a pending order holds its stock, so cancelling it must not create units from nothing
+    UPDATE products SET stock = stock - 1 WHERE sku IN ('KB-001', 'MS-001');
 
     INSERT INTO orders (customer_name, status) VALUES ('Bruno Bianchi', 'fulfilled') RETURNING id INTO oid;
     INSERT INTO order_items (order_id, product_id, quantity, unit_price_cents)

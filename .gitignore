@@ -1,5 +1,6 @@
 .env
 /target
+__pycache__/
 .obsidian/
 docs/Goal.md
 docs/Tasks/

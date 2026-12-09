@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AInventory · Assistente clienti</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { max-width: 720px; margin: 0 auto; padding: 1rem; display: flex; flex-direction: column; min-height: 100vh; box-sizing: border-box; }
+  h1 { font-size: 1.3rem; margin: 0 0 .25rem; }
+  .hint { margin: 0 0 1rem; opacity: .75; }
+  #log { flex: 1; display: flex; flex-direction: column; gap: .6rem; padding-bottom: 1rem; }
+  .msg { padding: .6rem .8rem; border-radius: .8rem; max-width: 85%; white-space: pre-wrap; line-height: 1.4; }
+  .user { align-self: flex-end; background: #2563eb; color: #fff; }
+  .assistant { align-self: flex-start; background: #8882; }
+  .error { align-self: center; color: #d33; font-weight: 600; }
+  .proposal { align-self: flex-start; border: 2px solid #2563eb; border-radius: .8rem; padding: .6rem .8rem; }
+  .proposal table { border-collapse: collapse; margin: .4rem 0; }
+  .proposal td, .proposal th { padding: .2rem .5rem; text-align: left; }
+  .num { text-align: right !important; font-variant-numeric: tabular-nums; }
+  form { display: flex; gap: .5rem; position: sticky; bottom: 0; padding: .5rem 0; background: Canvas; }
+  input { flex: 1; padding: .6rem; font: inherit; }
+  button { padding: .5rem .9rem; font: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Assistente clienti AInventory</h1>
+<p class="hint">Chiedi dei prodotti o fai un ordine. Demo: i dati e gli ordini sono finti.</p>
+<div id="log" role="log" aria-live="polite"></div>
+<form id="ask">
+  <label for="text" hidden>Messaggio</label>
+  <input id="text" autocomplete="off" maxlength="2000" placeholder="Es.: che monitor avete?" required>
+  <button>Invia</button>
+</form>
+
+<script>
+const log = document.getElementById('log');
+const form = document.getElementById('ask');
+const history = []; // only user/assistant text: the server refuses anything else
+const euro = cents => (cents / 100).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+
+// all text goes in via textContent (never innerHTML): it comes from the model and from customers
+function el(tag, props = {}, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+}
+function show(role, text) {
+  log.append(el('div', { className: 'msg ' + role, textContent: text }));
+  window.scrollTo(0, document.body.scrollHeight);
+}
+function say(role, text) {
+  if (role === 'assistant') text = text.replace(/\*\*?/g, ''); // the model writes Markdown bold even when told not to
+  history.push({ role, content: text });
+  show(role, text);
+}
+function busy(on) {
+  for (const c of form.elements) c.disabled = on;
+  if (!on) form.text.focus();
+}
+
+async function post(path, body) {
+  const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({ error: res.statusText }));
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+
+function showProposal(p) {
+  const rows = p.items.map(i => el('tr', {},
+    el('td', { textContent: i.name }), el('td', { className: 'num', textContent: '× ' + i.quantity }),
+    el('td', { className: 'num', textContent: euro(i.quantity * i.unit_price_cents) })));
+  const yes = el('button', { type: 'button', textContent: 'Conferma' });
+  const no = el('button', { type: 'button', textContent: 'Annulla' });
+  const card = el('div', { className: 'proposal' },
+    el('strong', { textContent: 'Ordine per ' + p.customer_name }),
+    el('table', {}, el('tbody', {}, ...rows),
+      el('tfoot', {}, el('tr', {}, el('th', { textContent: 'Totale', colSpan: 2 }), el('th', { className: 'num', textContent: euro(p.total_cents) })))),
+    yes, no);
+  log.append(card);
+  const close = () => { yes.disabled = no.disabled = true; };
+  yes.onclick = async () => {
+    close(); busy(true);
+    try {
+      const o = await post('/api/chat/confirm', p);
+      say('assistant', `Ordine #${o.id} confermato. Totale ${euro(o.total_cents)}.`);
+    } catch (e) {
+      show('error', e.message);
+      no.disabled = false;
+    }
+    busy(false);
+  };
+  no.onclick = () => { close(); say('assistant', 'Ordine annullato. Posso aiutarti con altro?'); };
+}
+
+form.onsubmit = async e => {
+  e.preventDefault();
+  const text = form.text.value.trim();
+  if (!text) return;
+  form.text.value = '';
+  say('user', text);
+  busy(true);
+  const typing = el('div', { className: 'msg assistant', textContent: 'Sto scrivendo…' });
+  log.append(typing);
+  try {
+    const r = await post('/api/chat', { messages: history.slice(-30) });
+    typing.remove();
+    say('assistant', r.reply);
+    if (r.proposal) showProposal(r.proposal);
+  } catch (err) {
+    typing.remove();
+    history.pop(); // keep the history ending with an answered message
+    show('error', err.message);
+    form.text.value = text;
+  }
+  busy(false);
+};
+form.text.focus();
+</script>
+</body>
+</html>

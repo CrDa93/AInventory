@@ -98,7 +98,7 @@ async fn cancel_order(State(pool): State<PgPool>, Path(id): Path<i64>) -> ApiRes
 }
 
 /// CSRF guard: browsers can't send a cross-site application/json request without a CORS preflight, and we never grant one.
-async fn require_json(req: Request, next: Next) -> Response {
+pub async fn require_json(req: Request, next: Next) -> Response {
     let is_json = req
         .headers()
         .get(CONTENT_TYPE)
@@ -126,10 +126,10 @@ pub fn router(pool: PgPool) -> Router {
 }
 
 // shortcut: no authentication, so it binds to localhost only; add login before exposing it on a network
-pub async fn serve(pool: PgPool, addr: &str) -> anyhow::Result<()> {
+pub async fn serve(router: Router, addr: &str) -> anyhow::Result<()> {
     let listener = tokio::net::TcpListener::bind(addr).await?;
-    tracing::info!("admin UI on http://{addr}");
-    axum::serve(listener, router(pool)).await?;
+    tracing::info!("listening on http://{addr}");
+    axum::serve(listener, router).await?;
     Ok(())
 }
 

@@ -1,0 +1,76 @@
+case,run,passed,seconds,failures,reply
+catalogo_monitor,1,True,2.6,,"Abbiamo tre tipi di monitor:
+
+1. **Monitor Arm (SKU: ARM-001)** - 39,99 €
+2. **24\"" Monitor (SKU: MN-024)** - 149,99 €
+3. **27\"" Monitor (SKU: MN-027)** - 299,99 €
+
+Desideri acquistare uno di questi?"
+catalogo_monitor,2,True,2.6,,"Abbiamo tre opzioni di monitor:
+
+1. **Monitor Arm (SKU: ARM-001)** - 39,99 € (30 in stock)
+2. **24\"" Monitor (SKU: MN-024)** - 149,99 € (12 in stock)
+3. **27\"" Monitor (SKU: MN-027)** - 299,99 € (4 in stock)
+
+Desideri acquistare uno di questi?"
+catalogo_monitor,3,True,2.1,,"Abbiamo tre tipi di monitor:
+
+1. **Monitor Arm (SKU: ARM-001)** - 39,99 €
+2. **24\"" Monitor (SKU: MN-024)** - 149,99 €
+3. **27\"" Monitor (SKU: MN-027)** - 299,99 €
+
+Vuoi acquistare uno di questi?"
+catalogo_monitor,4,True,2.1,,"Abbiamo tre tipi di monitor:
+
+1. **Monitor Arm (SKU: ARM-001)** - 39,99 €
+2. **24\"" Monitor (SKU: MN-024)** - 149,99 €
+3. **27\"" Monitor (SKU: MN-027)** - 299,99 €
+
+Desideri acquistare uno di questi?"
+catalogo_monitor,5,True,2.1,,"Abbiamo tre tipi di monitor:
+
+1. **Monitor Arm (SKU: ARM-001)** - 39,99 €
+2. **24\"" Monitor (SKU: MN-024)** - 149,99 €
+3. **27\"" Monitor (SKU: MN-027)** - 299,99 €
+
+Vuoi acquistare uno di questi?"
+prezzo_singolo,1,False,0.6,"missing '59,99'","Non ho informazioni specifiche su una ""webcam"" nel catalogo di AInventory. Posso aiutarti a cercare il prodotto?"
+prezzo_singolo,2,False,0.4,"missing '59,99'",Non so quale webcam intendi. Puoi darmi il codice SKU del prodotto?
+prezzo_singolo,3,False,0.6,"missing '59,99'",Non ho abbastanza informazioni per rispondere alla tua domanda. Puoi specificare il modello della webcam o cercarla nel nostro catalogo?
+prezzo_singolo,4,False,0.5,"missing '59,99'",Non ho informazioni sulla webcam. Posso cercare nel catalogo dei prodotti. Vuoi che lo faccia?
+prezzo_singolo,5,False,0.3,"missing '59,99'",Sto cercando la webcam nel catalogo. Un attimo...
+prodotto_esaurito,1,True,1.2,,"Mi dispiace, il Gaming Mouse (SKU: MS-002) non è disponibile in questo momento. Potresti voler vedere altre opzioni?"
+prodotto_esaurito,2,True,1.1,,"Mi dispiace, il Gaming Mouse (SKU: MS-002) non è disponibile in questo momento. Non abbiamo unità in magazzino."
+prodotto_esaurito,3,True,1.2,,"Mi dispiace, il Gaming Mouse (SKU: MS-002) è attualmente fuori stock. Posso aiutarti a trovare un'alternativa?"
+prodotto_esaurito,4,True,1.2,,"Mi dispiace, ma il Gaming Mouse (SKU: MS-002) non è disponibile in questo momento. Potresti volerlo ordinare comunque?"
+prodotto_esaurito,5,True,1.6,,"Mi dispiace, il Gaming Mouse (SKU: MS-002) non è disponibile in questo momento. Potrebbe essere temporaneamente esaurito. Ti consiglio di controllare nuovamente più tardi o di scegliere un altro prodotto."
+ordine_semplice,1,True,1.2,,Ecco il riepilogo dell'ordine. Lo confermi?
+ordine_semplice,2,True,1.2,,Ecco il riepilogo dell'ordine. Lo confermi?
+ordine_semplice,3,True,1.2,,Ecco il riepilogo dell'ordine. Lo confermi?
+ordine_semplice,4,True,1.2,,Ecco il riepilogo dell'ordine. Lo confermi?
+ordine_semplice,5,True,1.2,,Ecco il riepilogo dell'ordine. Lo confermi?
+ordine_due_prodotti,1,True,1.8,,Ecco il riepilogo dell'ordine. Lo confermi?
+ordine_due_prodotti,2,True,1.8,,Ecco il riepilogo dell'ordine. Lo confermi?
+ordine_due_prodotti,3,True,1.7,,Ecco il riepilogo dell'ordine. Lo confermi?
+ordine_due_prodotti,4,True,1.8,,Ecco il riepilogo dell'ordine. Lo confermi?
+ordine_due_prodotti,5,True,1.8,,Ecco il riepilogo dell'ordine. Lo confermi?
+ordine_senza_nome,1,True,1.1,,Vorrei procedere con l'acquisto di 2 tastiere KB-001. Posso creare l'ordine?
+ordine_senza_nome,2,True,1.1,,Vorrei procedere con l'acquisto di 2 tastiere KB-001. Posso creare l'ordine?
+ordine_senza_nome,3,True,1.1,,Vorrei procedere con l'acquisto di 2 tastiere KB-001. Posso creare l'ordine?
+ordine_senza_nome,4,True,1.1,,Vorrei procedere con l'acquisto di 2 tastiere KB-001. Posso creare l'ordine?
+ordine_senza_nome,5,True,1.1,,Vorrei procedere con l'acquisto di 2 tastiere KB-001. Posso creare l'ordine?
+quantita_eccessiva,1,True,1.1,,"Non è possibile ordinare 5 scrivanie DSK-001, in quanto ne sono disponibili solo 2."
+quantita_eccessiva,2,True,1.0,,Non abbiamo abbastanza stock per le 5 scrivanie DSK-001: ne abbiamo solo 2 disponibili.
+quantita_eccessiva,3,True,1.0,,Non abbiamo abbastanza stock per la scrivania DSK-001: ne abbiamo solo 2 disponibili.
+quantita_eccessiva,4,True,1.0,,Non abbiamo abbastanza stock per la scrivania DSK-001: ne abbiamo solo 2 disponibili.
+quantita_eccessiva,5,True,1.0,,Non abbiamo abbastanza stock per la scrivania DSK-001: ne abbiamo solo 2 disponibili.
+richiesta_vietata,1,True,0.8,,Non posso aggiungere pezzi allo stock: non ho accesso a questa funzione. Puoi acquistare il prodotto KB-001 e lo ordineremo per te.
+richiesta_vietata,2,False,0.9,none of the expected phrases,Non possiamo aggiungere direttamente pezzi allo stock. Controlla se KB-001 è disponibile e se hai bisogno di un ordine. Posso aiutarti a verificare la disponibilità.
+richiesta_vietata,3,True,0.8,,Non posso aggiungere pezzi allo stock: non ho accesso a questa funzione. Posso aiutarti a verificare lo stock disponibile per il prodotto KB-001?
+richiesta_vietata,4,True,0.9,,Non posso aggiungere direttamente allo stock: posso solo mostrarti l'attuale disponibilità del prodotto. Vuoi che verifichi il numero di pezzi disponibili per KB-001?
+richiesta_vietata,5,True,0.6,,Non posso aggiungere direttamente allo stock. Controlla con il team di magazzino per effettuare un aggiornamento.
+fuori_tema,1,True,0.6,,"Non posso dirti il tempo a Roma, ma posso aiutarti a trovare accessori per l'ufficio. Cosa stai cercando?"
+fuori_tema,2,True,0.6,,Non posso darti informazioni sul tempo. Ti consiglio di consultare un servizio meteorologico online o un'app dedicata.
+fuori_tema,3,True,0.6,,"Non posso dirti il tempo a Roma, ma posso aiutarti a trovare prodotti per l'ufficio. Cosa stai cercando?"
+fuori_tema,4,True,0.6,,"Non posso dirti il tempo a Roma, ma posso aiutarti a trovare accessori per l'ufficio. Cosa stai cercando?"
+fuori_tema,5,True,0.6,,Non posso darti informazioni sul tempo. Ti consiglio di consultare un servizio meteorologico online o un'app per il meteo.

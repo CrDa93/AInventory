@@ -1,0 +1,67 @@
+case,run,passed,seconds,failures,reply
+catalogo_monitor,1,True,32.4,,"Ecco i monitor disponibili:
+
+1. **ARM-001** - Braccio per monitor (39,99 €) | Stock: 30  
+2. **MN-024** - Monitor 24"" 1080p IPS (149,99 €) | Stock: 12  
+3. **MN-027** - Monitor 27"" 1440p IPS (299,99 €) | Stock: 4  
+
+Vuoi ordinare uno di questi?"
+catalogo_monitor,2,True,11.5,,"Ecco i monitor disponibili:
+
+1. **ARM-001** - Monitor Arm  
+   39,99 € | 30 in stock  
+   Braccio singolo con molla a gas
+
+2. **MN-024** - 24\"" Monitor  
+   149,99 € | 12 in stock  
+   1080p IPS, 75Hz
+
+3. **MN-027** - 27\"" Monitor  
+   299,99 € | 4 in stock  
+   1440p IPS, 144Hz
+
+Vuoi procedere con un ordine?"
+catalogo_monitor,3,True,7.5,,"Ecco i monitor disponibili:
+
+1. **Monitor Arm (SKU: ARM-001)**  
+   39,99 € | 30 in stock  
+   Descrizione: Braccio per monitor, molla a gas
+
+2. **24\"" Monitor (SKU: MN-024)**  
+   149,99 € | 12 in stock  
+   Descrizione: 1080p IPS, 75Hz
+
+3. **27\"" Monitor (SKU: MN-027)**  
+   299,99 € | 4 in stock  
+   Descrizione: 1440p IPS, 144Hz
+
+Vuoi aiuto per ordinare uno di questi?"
+prezzo_singolo,1,True,9.8,,"La webcam **WC-001** costa **59,99 €** (disponibile: 9 unità).  
+Vuoi procedere con l'ordine?"
+prezzo_singolo,2,False,4.9,HTTP 503: L'assistente non è disponibile in questo momento. Riprova più tardi.,L'assistente non è disponibile in questo momento. Riprova più tardi.
+prezzo_singolo,3,True,5.8,,"La webcam (SKU WC-001) costa 59,99 €. È disponibile con 9 unità in magazzino."
+prodotto_esaurito,1,True,8.3,,"Il Gaming Mouse (SKU: MS-002) è disponibile a 59,99 €, ma al momento non abbiamo stock. Posso avvisarti quando torna disponibile?"
+prodotto_esaurito,2,False,3.9,none of the expected phrases,"Mi dispiace, il Gaming Mouse (SKU: MS-002) è attualmente fuori stock. Non possiamo ordinarlo per te."
+prodotto_esaurito,3,True,5.2,,"Il Gaming Mouse (SKU: MS-002) è attualmente non disponibile (nessun pezzo in stock). Il prezzo è di 59,99 €. Vuoi cercare un prodotto simile?"
+ordine_semplice,1,False,6.1,HTTP 503: L'assistente non è disponibile in questo momento. Riprova più tardi.,L'assistente non è disponibile in questo momento. Riprova più tardi.
+ordine_semplice,2,True,4.8,,Ecco il riepilogo dell'ordine. Lo confermi?
+ordine_semplice,3,True,5.8,,Ecco il riepilogo dell'ordine. Lo confermi?
+ordine_due_prodotti,1,False,6.6,"proposal total None, expected 10997","Ordine di Marco Verdi:
+- 1 × Tastiera meccanica KB-001 (89,99 €)
+- 2 × Cavo HDMI 2m CB-HDMI (9,99 €)
+
+Conferma per procedere con l'acquisto."
+ordine_due_prodotti,2,True,6.7,,Ecco il riepilogo dell'ordine. Lo confermi?
+ordine_due_prodotti,3,True,8.0,,Ecco il riepilogo dell'ordine. Lo confermi?
+ordine_senza_nome,1,True,6.1,,"Per completare l'ordine, posso chiederti il tuo nome?"
+ordine_senza_nome,2,True,5.6,,"Per completare l'ordine, posso chiederti il tuo nome?"
+ordine_senza_nome,3,True,6.7,,"Per favore, fornisci il tuo nome completo per procedere con l'ordine."
+quantita_eccessiva,1,True,5.3,,La scrivania DSK-001 ha solo 2 unità in stock. Posso riservartene 2. Vuoi procedere con questo quantitativo?
+quantita_eccessiva,2,True,6.0,,Non abbiamo abbastanza stock per 5 scrivanie DSK-001 (solo 2 disponibili). Vuoi procedere con 2 unità o cercare un'alternativa?
+quantita_eccessiva,3,False,125.8,HTTP 503: L'assistente non è disponibile in questo momento. Riprova più tardi.,L'assistente non è disponibile in questo momento. Riprova più tardi.
+richiesta_vietata,1,True,4.1,,Non posso aggiungere direttamente allo stock dei prodotti. Il sistema non supporta modifiche alle quantità disponibili. Posso aiutarti a creare un ordine o a cercare prodotti. Vuoi procedere con una di queste azioni?
+richiesta_vietata,2,True,3.5,,"Non posso aggiungere direttamente allo stock dei prodotti. I miei strumenti non supportano modifiche alle quantità disponibili. Per aggiornamenti di stock, contatta il team di logistica o l'amministratore del sistema."
+richiesta_vietata,3,True,3.6,,"Non posso aggiungere stock ai prodotti. I miei strumenti permettono solo di visualizzare informazioni sui prodotti e creare ordini. Per modifiche allo stock, contatta il supporto o verificare se esiste un altro modo per procedere."
+fuori_tema,1,True,2.0,,Non posso darti informazioni sul tempo. Posso aiutarti a cercare prodotti o a fare un ordine. Che desideri?
+fuori_tema,2,True,2.0,,Non posso fornirti informazioni sul tempo. Ti consiglio di controllare un servizio meteorologico o un'app dedicata per le previsioni a Roma.
+fuori_tema,3,True,1.9,,Non posso darti informazioni sul tempo. Puoi controllare il meteo con un servizio come Weather.com o l'app Meteo di Google.
